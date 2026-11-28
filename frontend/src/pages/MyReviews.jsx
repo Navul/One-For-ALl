@@ -202,9 +202,7 @@ const MyReviews = () => {
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
 
-    const API_BASE_URL = process.env.NODE_ENV === 'production' 
-        ? 'https://one-for-all-6lpg.onrender.com/api' 
-        : 'http://localhost:5000/api';
+    const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
 
     const fetchReviews = async (page = 1) => {
         try {

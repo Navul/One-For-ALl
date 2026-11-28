@@ -4,8 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 import chatService from '../services/chatService';
 import io from 'socket.io-client';
-
-const SOCKET_SERVER_URL = process.env.REACT_APP_SOCKET_SERVER_URL;
+import { SOCKET_OPTIONS } from '../services/socketConfig';
 
 const BookedPrograms = () => {
   const { user } = useAuth();
@@ -23,8 +22,8 @@ const BookedPrograms = () => {
   // Listen for real-time booking notifications
   useEffect(() => {
     if (!socketRef.current) {
-      socketRef.current = io(SOCKET_SERVER_URL, {
-        transports: ['websocket'],
+      socketRef.current = io(undefined, {
+        ...SOCKET_OPTIONS,
         reconnection: true,
       });
     }

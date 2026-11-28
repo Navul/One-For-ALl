@@ -28,6 +28,14 @@ A web application where local service providers can list services, and users can
    - Push to GitHub
    - Render automatically builds and deploys
 
+### Production (Vercel Services)
+
+The root `vercel.json` configures two services on one deployment: the frontend is public at `/`, and the backend is public under `/api/*`. The frontend uses same-origin API requests, so no service binding is needed. Socket.IO is routed through `/api/socket.io` using WebSocket transport.
+
+Set `MONGO_URI`, `JWT_SECRET`, and `SESSION_SECRET` in the Vercel project's environment variables. Set `REACT_APP_GOOGLE_MAPS_API_KEY` for the frontend build if Google Maps is enabled. Do not commit these values to Git.
+
+The backend keeps online users and instant-service requests in process memory. Vercel function instances do not share that state, so real-time presence and request updates may not reach clients connected to other instances. A shared store/pub-sub adapter is needed for reliable cross-instance real-time behavior. WebSockets also require Fluid Compute to be enabled for the Vercel project.
+
 ## 📁 Project Structure
 
 ```

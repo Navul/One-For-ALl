@@ -8,8 +8,8 @@ require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 // Dynamic CLIENT_URL configuration based on environment
 let CLIENT_URL;
 if (process.env.NODE_ENV === 'production') {
-    // Production: Use Render URL
-    CLIENT_URL = process.env.RENDER_EXTERNAL_URL || 'https://one-for-all-6lpg.onrender.com';
+    const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null;
+    CLIENT_URL = process.env.CLIENT_URL || vercelUrl || process.env.RENDER_EXTERNAL_URL || 'https://one-for-all-6lpg.onrender.com';
 } else {
     // Development: Use localhost or environment variable
     CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
@@ -33,6 +33,7 @@ const connectDB = require('./config/db'); // <-- Import your connectDB function
 const app = express();
 const server = http.createServer(app);
 const io = socketIo(server, {
+    path: '/api/socket.io',
     cors: {
         origin: process.env.CLIENT_URL,
         credentials: true
@@ -616,8 +617,11 @@ app.use((req, res) => {
     }
 });
 
-// Start the server
-server.listen(PORT, () => {
-    console.log(`🚀 Server is running on http://localhost:${PORT}`);
-    console.log('📡 Socket.IO enabled for real-time instant services');
-});
+if (require.main === module) {
+    server.listen(PORT, () => {
+        console.log(`🚀 Server is running on http://localhost:${PORT}`);
+        console.log('📡 Socket.IO enabled for real-time instant services');
+    });
+}
+
+module.exports = server;

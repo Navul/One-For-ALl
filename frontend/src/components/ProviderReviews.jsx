@@ -57,7 +57,7 @@ const ProviderReviews = () => {
             setLoading(true);
             setError(''); // Clear previous errors
             const token = localStorage.getItem('token');
-            let url = `${API_BASE_URL || 'http://localhost:5000'}/api/reviews/provider/my-services?status=${statusFilter}`;
+            let url = `${API_BASE_URL || ''}/api/reviews/provider/my-services?status=${statusFilter}`;
             
             if (selectedService !== 'all') {
                 url += `&serviceId=${selectedService}`;

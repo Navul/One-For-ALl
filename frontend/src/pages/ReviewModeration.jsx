@@ -183,9 +183,7 @@ const ReviewModeration = () => {
     const [selectedReview, setSelectedReview] = useState(null);
     const [showReportsModal, setShowReportsModal] = useState(false);
 
-    const API_BASE_URL = process.env.NODE_ENV === 'production' 
-        ? 'https://one-for-all-6lpg.onrender.com/api' 
-        : 'http://localhost:5000/api';
+    const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
 
     const fetchReviews = async (status = 'pending', page = 1) => {
         try {

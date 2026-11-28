@@ -3,9 +3,9 @@ import io from 'socket.io-client';
 import GoogleMap from '../components/GoogleMap';
 import LocationPermission from '../components/LocationPermission';
 import './InstantServices.css';
+import { SOCKET_OPTIONS } from '../services/socketConfig';
 // All hooks and logic must be inside the component. No code here.
 
-const SOCKET_SERVER_URL = process.env.REACT_APP_SOCKET_SERVER_URL;
 const InstantServices = ({ userRole = 'client' }) => {
     // Provider: Real-time open requests
     const [openRequests, setOpenRequests] = useState([]);
@@ -101,8 +101,8 @@ const InstantServices = ({ userRole = 'client' }) => {
 
     // Socket.IO connection and listeners
     useEffect(() => {
-        socketRef.current = io(SOCKET_SERVER_URL, {
-            transports: ['websocket'],
+        socketRef.current = io(undefined, {
+            ...SOCKET_OPTIONS,
             reconnection: true,
         });
 

@@ -66,7 +66,7 @@ const ReviewModal = ({
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
 
-    const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+    const API_BASE_URL = process.env.REACT_APP_API_URL || '';
 
     const handleSubmitReview = async (e) => {
         e.preventDefault();
