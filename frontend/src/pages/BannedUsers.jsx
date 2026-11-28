@@ -1,19 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useCallback, useEffect, useState } from 'react';
 
 const BannedUsers = () => {
-    const { user } = useAuth();
     const [bannedUsers, setBannedUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
 
-    const showMessage = (type, text) => {
+    const showMessage = useCallback((type, text) => {
         setMessage({ type, text });
         setTimeout(() => setMessage({ type: '', text: '' }), 5000);
-    };
+    }, []);
 
-    const fetchBannedUsers = async () => {
+    const fetchBannedUsers = useCallback(async () => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${process.env.REACT_APP_API_URL}/api/admin/users?banned=true`, {
@@ -35,11 +33,11 @@ const BannedUsers = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [showMessage]);
 
     useEffect(() => {
         fetchBannedUsers();
-    }, []);
+    }, [fetchBannedUsers]);
 
     const handleUnbanUser = async (userId) => {
         if (!window.confirm('Are you sure you want to unban this user?')) return;

@@ -21,10 +21,10 @@ const AdminDashboard = () => {
     const [actionLoading, setActionLoading] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
 
-    const showMessage = (type, text) => {
+    const showMessage = useCallback((type, text) => {
         setMessage({ type, text });
         setTimeout(() => setMessage({ type: '', text: '' }), 5000);
-    };
+    }, []);
 
     const fetchAdminData = useCallback(async () => {
         try {
@@ -38,7 +38,7 @@ const AdminDashboard = () => {
             });
             if (statsResponse.ok) {
                 const statsData = await statsResponse.json();
-                setStats(statsData.data || stats);
+                setStats(currentStats => statsData.data || currentStats);
             }
 
             // Fetch all users
@@ -68,7 +68,7 @@ const AdminDashboard = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [showMessage]);
 
     useEffect(() => {
         fetchAdminData();

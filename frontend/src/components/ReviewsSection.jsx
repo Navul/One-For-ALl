@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+
+const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
 
 // StarRating component for display and input
 const StarRating = ({ rating, onRatingChange, interactive = false, size = 'medium' }) => {
@@ -168,10 +170,8 @@ const ReviewsSection = ({ serviceId, className = '' }) => {
     });
     const [submitting, setSubmitting] = useState(false);
     
-    const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
-
     // Fetch reviews and stats
-    const fetchReviews = async (page = 1) => {
+    const fetchReviews = useCallback(async (page = 1) => {
         try {
             const [reviewsResponse, statsResponse] = await Promise.all([
                 fetch(`${API_BASE_URL}/reviews/service/${serviceId}?page=${page}&filter=approved`),
@@ -194,13 +194,13 @@ const ReviewsSection = ({ serviceId, className = '' }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [serviceId]);
 
     useEffect(() => {
         if (serviceId) {
             fetchReviews(currentPage);
         }
-    }, [serviceId, currentPage]);
+    }, [serviceId, currentPage, fetchReviews]);
 
     // Submit review
     const handleSubmitReview = async (e) => {

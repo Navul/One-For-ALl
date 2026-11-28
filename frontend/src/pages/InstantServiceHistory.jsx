@@ -195,16 +195,6 @@ const InstantServiceHistory = () => {
     });
   };
 
-  const formatDuration = (estimatedArrival, actualArrival, completionTime) => {
-    if (completionTime && estimatedArrival) {
-      const start = new Date(estimatedArrival);
-      const end = new Date(completionTime);
-      const duration = Math.round((end - start) / (1000 * 60)); // minutes
-      return `${duration} minutes`;
-    }
-    return 'N/A';
-  };
-
   // Filter services
   const filteredServices = instantServices.filter(service => {
     if (filter === 'all') return true;

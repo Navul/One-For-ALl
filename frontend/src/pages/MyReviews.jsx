@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+
+const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
 
 const StarRating = ({ rating, onRatingChange, interactive = false, size = 'medium' }) => {
     const [hoverRating, setHoverRating] = useState(0);
@@ -202,9 +204,7 @@ const MyReviews = () => {
     const [pagination, setPagination] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
 
-    const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
-
-    const fetchReviews = async (page = 1) => {
+    const fetchReviews = useCallback(async (page = 1) => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${API_BASE_URL}/reviews/my-reviews?page=${page}`, {
@@ -226,13 +226,13 @@ const MyReviews = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         if (user) {
             fetchReviews(currentPage);
         }
-    }, [user, currentPage]);
+    }, [user, currentPage, fetchReviews]);
 
     const handleEditReview = async (reviewId, editData) => {
         try {

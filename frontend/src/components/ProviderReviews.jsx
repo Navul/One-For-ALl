@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL;
 
@@ -117,7 +116,6 @@ const ProviderReviews = () => {
                 });
                 
                 // Additional debug for stats
-                console.log('✅ Stats set to:', stats);
             } else {
                 console.error('❌ API returned success=false:', data.message);
                 setError(data.message || 'Failed to fetch reviews');

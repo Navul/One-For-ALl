@@ -22,7 +22,6 @@ console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
 console.log(`🔗 Client URL: ${CLIENT_URL}`);
 
 // Verify environment variables are loaded
-console.log('MONGO_URI available:', process.env.MONGO_URI ? 'Yes' : 'No');
 const express = require('express');
 const session = require('express-session');
 const cors = require('cors');
@@ -76,10 +75,9 @@ app.use((req, res, next) => {
     next();
 });
 
-const PORT = process.env.PORT || 5002;
+const PORT = process.env.PORT || 5000;
 
-// Connect to MongoDB using connectDB
-connectDB();
+const databaseReady = connectDB();
 
 // --- Real-time instant services: global user presence tracking ---
 
@@ -92,44 +90,47 @@ const { v4: uuidv4 } = require('uuid');
 
 // Function to load active requests from database into memory
 async function loadActiveRequestsFromDB() {
-    try {
-        const activeRequests = await InstantServiceRequest.find({
-            status: { $in: ['open', 'accepted'] }
-        });
-        
-        console.log(`📋 Loading ${activeRequests.length} active instant service requests from database...`);
-        
-        for (const dbRequest of activeRequests) {
-            const requestData = {
-                id: dbRequest.requestId,
-                type: dbRequest.type,
-                details: dbRequest.details,
-                phone: dbRequest.phone,
-                lat: dbRequest.location.lat,
-                lng: dbRequest.location.lng,
-                clientId: dbRequest.client.socketId,
-                clientName: dbRequest.client.name,
-                status: dbRequest.status,
-                acceptedBy: dbRequest.provider ? {
-                    providerId: dbRequest.provider.socketId,
-                    providerName: dbRequest.provider.name
-                } : null,
-                createdAt: dbRequest.createdAt.getTime()
-            };
-            
-            openRequests[dbRequest.requestId] = requestData;
-        }
-        
-        console.log(`✅ Loaded ${Object.keys(openRequests).length} requests into memory cache`);
-    } catch (error) {
-        console.error('❌ Error loading requests from database:', error);
+    const activeRequests = await InstantServiceRequest.find({
+        status: { $in: ['open', 'accepted'] }
+    });
+
+    console.log(`📋 Loading ${activeRequests.length} active instant service requests from database...`);
+
+    for (const dbRequest of activeRequests) {
+        const requestData = {
+            id: dbRequest.requestId,
+            type: dbRequest.type,
+            details: dbRequest.details,
+            phone: dbRequest.phone,
+            lat: dbRequest.location.lat,
+            lng: dbRequest.location.lng,
+            clientId: dbRequest.client.socketId,
+            clientName: dbRequest.client.name,
+            status: dbRequest.status,
+            acceptedBy: dbRequest.provider ? {
+                providerId: dbRequest.provider.socketId,
+                providerName: dbRequest.provider.name
+            } : null,
+            createdAt: dbRequest.createdAt.getTime()
+        };
+
+        openRequests[dbRequest.requestId] = requestData;
     }
+
+    console.log(`✅ Loaded ${Object.keys(openRequests).length} requests into memory cache`);
 }
 
-// Load requests when server starts
-loadActiveRequestsFromDB();
+const startupReady = databaseReady.then(async () => {
+    try {
+        await loadActiveRequestsFromDB();
+    } catch (error) {
+        console.error('Error loading requests from database:', error.message);
+    }
+});
 
-
+io.use((socket, next) => {
+    startupReady.then(() => next()).catch(() => next(new Error('Database unavailable')));
+});
 
 // Chat controller for persistent chat
 const chatController = require('./controllers/chatController');
@@ -454,6 +455,11 @@ app.use(session({
 // Body parsing middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+    startupReady.then(() => next()).catch(() => {
+        res.status(503).json({ error: 'Database unavailable' });
+    });
+});
 
 // Serve static files from React build
 const fs = require('fs');
@@ -618,10 +624,15 @@ app.use((req, res) => {
 });
 
 if (require.main === module) {
-    server.listen(PORT, () => {
-        console.log(`🚀 Server is running on http://localhost:${PORT}`);
-        console.log('📡 Socket.IO enabled for real-time instant services');
+    startupReady.then(() => {
+        server.listen(PORT, () => {
+            console.log(`🚀 Server is running on http://localhost:${PORT}`);
+            console.log('📡 Socket.IO enabled for real-time instant services');
+        });
+    }).catch(() => {
+        console.error('Server startup failed because MongoDB is unavailable');
+        process.exitCode = 1;
     });
 }
 
-module.exports = server;
+module.exports = app;

@@ -17,14 +17,10 @@ const InstantServices = ({ userRole = 'client' }) => {
     const [socketConnected, setSocketConnected] = useState(false);
     const socketRef = useRef(null);
 
-    const [loading, setLoading] = useState(false);
+    const loading = false;
     const [error, setError] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [searchRadius, setSearchRadius] = useState(10);
-    const [selectedService, setSelectedService] = useState(null);
-    const [bookingNotes, setBookingNotes] = useState('');
-    const [urgencyLevel, setUrgencyLevel] = useState('normal');
-    const [showBookingModal, setShowBookingModal] = useState(false);
     // Manual location input states
     const [showManualLocation, setShowManualLocation] = useState(false);
     const [manualLat, setManualLat] = useState('');

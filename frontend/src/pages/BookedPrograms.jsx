@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 import chatService from '../services/chatService';
@@ -18,6 +18,73 @@ const BookedPrograms = () => {
   const socketRef = useRef(null);
   const [bookingNotification, setBookingNotification] = useState(null);
   const [unreadCounts, setUnreadCounts] = useState({}); // New state for unread message counts
+
+  const fetchProviderBookings = useCallback(async () => {
+    try {
+      setLoading(true);
+      console.log('🔄 Fetching provider bookings...');
+      console.log('🔗 Using API URL:', `${process.env.REACT_APP_API_URL}/api/bookings/provider/my-bookings`);
+      console.log('👤 Current user role:', user?.role);
+
+      const token = localStorage.getItem('token');
+      console.log('🔑 Token exists:', !!token);
+
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/bookings/provider/my-bookings`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      console.log('📡 Response status:', response.status);
+      console.log('📡 Response ok:', response.ok);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ Response error:', errorText);
+        throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+      }
+
+      const data = await response.json();
+      console.log('📚 Received provider bookings:', data);
+
+      const providerBookings = data.bookings || data || [];
+      console.log('📊 Number of bookings:', providerBookings.length);
+
+      providerBookings.forEach((booking, index) => {
+        console.log(`📋 Booking ${index + 1}:`, {
+          id: booking._id,
+          service: booking.service,
+          serviceName: booking.service?.title,
+          client: booking.user,
+          clientName: booking.user?.name,
+          date: booking.date,
+          status: booking.status
+        });
+      });
+
+      setBookings(providerBookings);
+
+      try {
+        console.log('🔄 Fetching unread counts for provider...');
+        const unreadData = await chatService.getUnreadCounts();
+        console.log('📨 Unread data response:', unreadData);
+        if (unreadData.success) {
+          setUnreadCounts(unreadData.unreadCounts);
+          console.log('💬 Provider unread message counts:', unreadData.unreadCounts);
+        } else {
+          console.log('❌ Unread data not successful:', unreadData);
+        }
+      } catch (unreadError) {
+        console.error('❌ Error fetching unread counts:', unreadError);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching provider bookings:', error);
+      alert(`Failed to fetch bookings: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
 
   // Listen for real-time booking notifications
   useEffect(() => {
@@ -41,8 +108,7 @@ const BookedPrograms = () => {
     return () => {
       socket.off('notification:booking', handleBookingNotification);
     };
-    // eslint-disable-next-line
-  }, []);
+  }, [fetchProviderBookings]);
 
   // Notification UI
   const renderBookingNotification = () => {
@@ -126,77 +192,7 @@ const BookedPrograms = () => {
     return () => {
       window.removeEventListener('messagesMarkedAsRead', handleMessagesMarkedAsRead);
     };
-  }, [user]);
-
-  const fetchProviderBookings = async () => {
-    try {
-      setLoading(true);
-      console.log('🔄 Fetching provider bookings...');
-      console.log('🔗 Using API URL:', `${process.env.REACT_APP_API_URL}/api/bookings/provider/my-bookings`);
-      console.log('👤 Current user role:', user?.role);
-      
-      const token = localStorage.getItem('token');
-      console.log('🔑 Token exists:', !!token);
-      
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/bookings/provider/my-bookings`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      console.log('📡 Response status:', response.status);
-      console.log('📡 Response ok:', response.ok);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ Response error:', errorText);
-        throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
-      }
-
-      const data = await response.json();
-      console.log('📚 Received provider bookings:', data);
-      
-      const providerBookings = data.bookings || data || [];
-      console.log('📊 Number of bookings:', providerBookings.length);
-      
-      // Log details of each booking
-      providerBookings.forEach((booking, index) => {
-        console.log(`📋 Booking ${index + 1}:`, {
-          id: booking._id,
-          service: booking.service,
-          serviceName: booking.service?.title,
-          client: booking.user,
-          clientName: booking.user?.name,
-          date: booking.date,
-          status: booking.status
-        });
-      });
-      
-      setBookings(providerBookings);
-      
-      // Fetch unread message counts
-      try {
-        console.log('🔄 Fetching unread counts for provider...');
-        const unreadData = await chatService.getUnreadCounts();
-        console.log('📨 Unread data response:', unreadData);
-        if (unreadData.success) {
-          setUnreadCounts(unreadData.unreadCounts);
-          console.log('💬 Provider unread message counts:', unreadData.unreadCounts);
-        } else {
-          console.log('❌ Unread data not successful:', unreadData);
-        }
-      } catch (unreadError) {
-        console.error('❌ Error fetching unread counts:', unreadError);
-        // Don't show error to user, just log it
-      }
-    } catch (error) {
-      console.error('❌ Error fetching provider bookings:', error);
-      alert(`Failed to fetch bookings: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [user, fetchProviderBookings]);
 
   const handleStatusChange = async (bookingId, newStatus) => {
     try {

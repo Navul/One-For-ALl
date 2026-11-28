@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useCallback, useEffect, useState } from 'react';
 
 const ManageServices = () => {
-    const { user } = useAuth();
     const [services, setServices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
@@ -14,12 +12,12 @@ const ManageServices = () => {
     const [filterStatus, setFilterStatus] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
 
-    const showMessage = (type, text) => {
+    const showMessage = useCallback((type, text) => {
         setMessage({ type, text });
         setTimeout(() => setMessage({ type: '', text: '' }), 5000);
-    };
+    }, []);
 
-    const fetchServices = async () => {
+    const fetchServices = useCallback(async () => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${process.env.REACT_APP_API_URL}/api/admin/services`, {
@@ -40,11 +38,11 @@ const ManageServices = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [showMessage]);
 
     useEffect(() => {
         fetchServices();
-    }, []);
+    }, [fetchServices]);
 
     const handleDeleteService = async (serviceId) => {
         setActionLoading(true);

@@ -1,10 +1,8 @@
 import React, { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import '../styles/Home.css';
 
 const AdminHome = () => {
-    const { user } = useAuth();
     const heroRef = useRef(null);
     const statsRef = useRef(null);
     const ctaRef = useRef(null);

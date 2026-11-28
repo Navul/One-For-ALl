@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+
+const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
 
 const StarRating = ({ rating, size = 'medium' }) => {
     const sizes = {
@@ -183,9 +185,7 @@ const ReviewModeration = () => {
     const [selectedReview, setSelectedReview] = useState(null);
     const [showReportsModal, setShowReportsModal] = useState(false);
 
-    const API_BASE_URL = `${process.env.REACT_APP_API_URL || ''}/api`;
-
-    const fetchReviews = async (status = 'pending', page = 1) => {
+    const fetchReviews = useCallback(async (status = 'pending', page = 1) => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${API_BASE_URL}/reviews/admin/moderate?status=${status}&page=${page}`, {
@@ -208,9 +208,9 @@ const ReviewModeration = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const fetchReportedReviews = async (page = 1) => {
+    const fetchReportedReviews = useCallback(async (page = 1) => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`${API_BASE_URL}/reviews/admin/reported?page=${page}`, {
@@ -230,7 +230,7 @@ const ReviewModeration = () => {
             setError('Error loading reported reviews');
             console.error('Error fetching reported reviews:', err);
         }
-    };
+    }, []);
 
     useEffect(() => {
         if (user?.role === 'admin') {
@@ -241,7 +241,7 @@ const ReviewModeration = () => {
                 fetchReviews(activeTab, 1);
             }
         }
-    }, [user, activeTab]);
+    }, [user, activeTab, fetchReportedReviews, fetchReviews]);
 
     useEffect(() => {
         if (user?.role === 'admin' && currentPage > 1) {
@@ -251,7 +251,7 @@ const ReviewModeration = () => {
                 fetchReviews(activeTab, currentPage);
             }
         }
-    }, [currentPage]);
+    }, [user, activeTab, currentPage, fetchReportedReviews, fetchReviews]);
 
     const handleModerate = async (reviewId, action, note) => {
         try {
