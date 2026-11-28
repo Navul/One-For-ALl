@@ -77,9 +77,6 @@ app.use((req, res, next) => {
 
 const PORT = process.env.PORT || 5002;
 
-// Log the MONGO_URI for debugging
-console.log('MONGO_URI:', process.env.MONGO_URI);
-
 // Connect to MongoDB using connectDB
 connectDB();
 
