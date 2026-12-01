@@ -57,7 +57,7 @@ const allowedOrigins = [
 const corsOriginHandler = (origin, callback) => {
   if (!origin) return callback(null, true);
 
-  const normalizedOrigin = origin.replace(/\/$/, '');
+  const normalizedOrigin = origin.trim().replace(/\/+$/, '');
 
   // Allow local frontend dev server and CRA proxy origins in development
   if (
@@ -67,9 +67,22 @@ const corsOriginHandler = (origin, callback) => {
     return callback(null, true);
   }
 
-  // Keep your existing production allowedOrigins check below, using normalizedOrigin
-    console.log('❌ CORS blocked origin:', origin);
-    callback(new Error(`Not allowed by CORS: ${origin}`));
+  // Allow configured production origins (supports strings and RegExp patterns)
+  const isAllowed = allowedOrigins.some((allowed) => {
+    if (allowed instanceof RegExp) return allowed.test(normalizedOrigin);
+    if (typeof allowed === 'string') {
+      const normalizedAllowed = allowed.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+      return normalizedAllowed === normalizedOrigin;
+    }
+    return false;
+  });
+
+  if (isAllowed) {
+    return callback(null, true);
+  }
+
+  console.error('? CORS blocked origin:', origin, '| Allowed:', allowedOrigins);
+  return callback(new Error(`Not allowed by CORS: ${origin}`));
 };
 
 const io = socketIo(server, {
