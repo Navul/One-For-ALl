@@ -14,7 +14,7 @@ const useProviderRating = (providerId) => {
       
       try {
         const response = await fetch(
-          `${process.env.REACT_APP_API_URL}/api/reviews/provider/${providerId}/rating`
+          `${(process.env.REACT_APP_API_URL || '')}/api/reviews/provider/${providerId}/rating`
         );
         
         if (!response.ok) {

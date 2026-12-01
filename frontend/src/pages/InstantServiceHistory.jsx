@@ -33,7 +33,7 @@ const InstantServiceHistory = () => {
       console.log('🧪 Testing with debug endpoint first...');
       
       try {
-        const debugResponse = await fetch(`${process.env.REACT_APP_API_URL}/api/instant-services/debug/all-requests`);
+        const debugResponse = await fetch(`${(process.env.REACT_APP_API_URL || '')}/api/instant-services/debug/all-requests`);
         if (debugResponse.ok) {
           const debugData = await debugResponse.json();
           console.log('🔍 Debug API - All requests in database:', debugData);
@@ -64,7 +64,7 @@ const InstantServiceHistory = () => {
       }
 
       // Original logic as fallback
-      const bookingsResponse = await fetch(`${process.env.REACT_APP_API_URL}/api/bookings/user`, {
+      const bookingsResponse = await fetch(`${(process.env.REACT_APP_API_URL || '')}/api/bookings/user`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -85,7 +85,7 @@ const InstantServiceHistory = () => {
         
         // Also try to get from the new instant service requests API
         try {
-          const instantResponse = await fetch(`${process.env.REACT_APP_API_URL}/api/instant-services/my/requests`, {
+          const instantResponse = await fetch(`${(process.env.REACT_APP_API_URL || '')}/api/instant-services/my/requests`, {
             headers: {
               'Authorization': `Bearer ${token}`,
               'Content-Type': 'application/json'
