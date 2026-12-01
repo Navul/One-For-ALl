@@ -260,7 +260,7 @@ const Navbar = () => {
             </nav>
             
             {/* Styles */}
-            <style jsx>{`
+            <style>{`
                 .navbar {
                     position: fixed;
                     top: 0;

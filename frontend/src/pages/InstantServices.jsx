@@ -3,7 +3,7 @@ import io from 'socket.io-client';
 import GoogleMap from '../components/GoogleMap';
 import LocationPermission from '../components/LocationPermission';
 import './InstantServices.css';
-import { SOCKET_OPTIONS } from '../services/socketConfig';
+import { SOCKET_URL, SOCKET_OPTIONS } from '../services/socketConfig';
 // All hooks and logic must be inside the component. No code here.
 
 const InstantServices = ({ userRole = 'client' }) => {
@@ -97,7 +97,7 @@ const InstantServices = ({ userRole = 'client' }) => {
 
     // Socket.IO connection and listeners
     useEffect(() => {
-        socketRef.current = io(undefined, {
+        socketRef.current = io(SOCKET_URL, {
             ...SOCKET_OPTIONS,
             reconnection: true,
         });

@@ -473,7 +473,7 @@ const MyServices = () => {
                 </section>
             </main>
 
-            <style jsx>{`
+            <style>{`
                 .my-services {
                     max-width: 1200px;
                     margin: 0 auto;

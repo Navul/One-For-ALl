@@ -195,7 +195,7 @@ const BannedUsers = () => {
                 </div>
             </main>
 
-            <style jsx>{`
+            <style>{`
                 .banned-users {
                     min-height: 100vh;
                     background-color: #f7fafc;

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import chatService from '../services/chatService';
 import io from 'socket.io-client';
-import { SOCKET_OPTIONS } from '../services/socketConfig';
+import { SOCKET_URL, SOCKET_OPTIONS } from '../services/socketConfig';
 
 const Chats = () => {
   const { user } = useAuth();
@@ -73,7 +73,7 @@ const Chats = () => {
   useEffect(() => {
     if (!activeChat) return;
     if (!socketRef.current) {
-      socketRef.current = io(undefined, {
+      socketRef.current = io(SOCKET_URL, {
         ...SOCKET_OPTIONS,
         reconnection: true,
       });

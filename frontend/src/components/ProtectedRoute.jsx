@@ -14,7 +14,7 @@ const ProtectedRoute = ({
         return (
             <div className="loading-container">
                 <div className="loading-spinner">Loading...</div>
-                <style jsx="true">{`
+                <style>{`
                     .loading-container {
                         display: flex;
                         justify-content: center;
@@ -52,7 +52,7 @@ const ProtectedRoute = ({
                         Go Back
                     </button>
                 </div>
-                <style jsx="true">{`
+                <style>{`
                     .unauthorized-container {
                         display: flex;
                         justify-content: center;

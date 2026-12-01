@@ -15,7 +15,7 @@ const NegotiationsBadge = () => {
     return (
         <span className="negotiations-badge">
             {count > 9 ? '9+' : count}
-            <style jsx>{`
+            <style>{`
                 .negotiations-badge {
                     background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
                     color: white;

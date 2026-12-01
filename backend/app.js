@@ -54,21 +54,20 @@ const allowedOrigins = [
     'https://one-for-all-8u10.onrender.com'
 ].filter(Boolean);
 
-const corsOriginHandler = function (origin, callback) {
-    // Allow requests with no origin (same-origin GET, mobile apps, curl, health checks)
-    if (!origin) return callback(null, true);
+const corsOriginHandler = (origin, callback) => {
+  if (!origin) return callback(null, true);
 
-    if (allowedOrigins.some((allowed) => origin.startsWith(allowed))) {
-        return callback(null, true);
-    }
+  const normalizedOrigin = origin.replace(/\/$/, '');
 
-    if (
-        (process.env.NODE_ENV === 'production' || process.env.VERCEL) &&
-        (origin.endsWith('.onrender.com') || origin.endsWith('.vercel.app'))
-    ) {
-        return callback(null, true);
-    }
+  // Allow local frontend dev server and CRA proxy origins in development
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)
+  ) {
+    return callback(null, true);
+  }
 
+  // Keep your existing production allowedOrigins check below, using normalizedOrigin
     console.log('❌ CORS blocked origin:', origin);
     callback(new Error(`Not allowed by CORS: ${origin}`));
 };

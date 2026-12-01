@@ -370,7 +370,7 @@ const ProviderDashboard = () => {
                 {/* <ProviderNotifications /> */}
             </main>
 
-            <style jsx="true">{`
+            <style>{`
                 .dashboard {
                     min-height: 100vh;
                     background-color: #f7fafc;

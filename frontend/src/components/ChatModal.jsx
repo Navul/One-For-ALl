@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 import chatService from '../services/chatService';
 import io from 'socket.io-client';
-import { SOCKET_OPTIONS } from '../services/socketConfig';
+import { SOCKET_URL, SOCKET_OPTIONS } from '../services/socketConfig';
 
 const ChatModal = () => {
   const { user } = useAuth();
@@ -20,7 +20,7 @@ const ChatModal = () => {
     if (!isOpen || !booking) return;
 
     if (!socketRef.current) {
-  socketRef.current = io(undefined, {
+  socketRef.current = io(SOCKET_URL, {
         ...SOCKET_OPTIONS,
         reconnection: true,
       });

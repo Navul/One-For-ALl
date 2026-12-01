@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import { useAuth } from './AuthContext';
 import io from 'socket.io-client';
 import notificationService from '../services/notificationService';
-import { SOCKET_OPTIONS } from '../services/socketConfig';
+import { SOCKET_URL, SOCKET_OPTIONS } from '../services/socketConfig';
 
 const NotificationContext = createContext();
 
@@ -59,7 +59,7 @@ export const NotificationProvider = ({ children }) => {
   useEffect(() => {
     if (!user) return;
 
-    const socket = io(undefined, {
+    const socket = io(SOCKET_URL, {
       ...SOCKET_OPTIONS,
       reconnection: true,
     });

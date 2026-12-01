@@ -119,7 +119,7 @@ const UserDashboard = () => {
                 </div>
             </main>
 
-            <style jsx>{`
+            <style>{`
                 .dashboard {
                     min-height: 100vh;
                     background-color: #f7fafc;

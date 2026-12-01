@@ -767,7 +767,7 @@ const NegotiationsDashboard = () => {
                 </div>
             )}
 
-            <style jsx>{`
+            <style>{`
                 .negotiations-dashboard {
                     max-width: 1200px;
                     margin: 0 auto;

@@ -374,7 +374,7 @@ const ManageServices = () => {
                 </div>
             )}
 
-            <style jsx>{`
+            <style>{`
                 .manage-services {
                     min-height: 100vh;
                     background-color: #f7fafc;

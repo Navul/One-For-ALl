@@ -266,7 +266,7 @@ const ProviderLocationManager = ({ onLocationUpdate }) => {
                 )}
             </div>
 
-            <style jsx>{`
+            <style>{`
                 .provider-location-manager {
                     background: white;
                     border-radius: 12px;

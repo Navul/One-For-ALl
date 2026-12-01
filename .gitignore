@@ -49,3 +49,7 @@ Thumbs.db
 *.tmp
 *.temp
 frontend/.env.production
+.vercel
+
+backend/.env
+frontend/.env

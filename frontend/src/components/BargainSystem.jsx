@@ -259,7 +259,7 @@ const BargainSystem = ({ service, currentUser, onNegotiationUpdate }) => {
                 </div>
             )}
 
-            <style jsx>{`
+            <style>{`
                 .bargain-system {
                     margin-top: 20px;
                     padding: 20px;

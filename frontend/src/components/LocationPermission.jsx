@@ -167,7 +167,7 @@ const LocationPermission = ({
         <div className="location-permission-container">
             {renderPermissionPrompt()}
             
-            <style jsx>{`
+            <style>{`
                 .location-permission-container {
                     margin: 20px 0;
                 }

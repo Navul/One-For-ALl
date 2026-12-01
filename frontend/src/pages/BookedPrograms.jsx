@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 import chatService from '../services/chatService';
 import io from 'socket.io-client';
-import { SOCKET_OPTIONS } from '../services/socketConfig';
+import { SOCKET_URL, SOCKET_OPTIONS } from '../services/socketConfig';
 
 const BookedPrograms = () => {
   const { user } = useAuth();
@@ -89,7 +89,7 @@ const BookedPrograms = () => {
   // Listen for real-time booking notifications
   useEffect(() => {
     if (!socketRef.current) {
-      socketRef.current = io(undefined, {
+      socketRef.current = io(SOCKET_URL, {
         ...SOCKET_OPTIONS,
         reconnection: true,
       });

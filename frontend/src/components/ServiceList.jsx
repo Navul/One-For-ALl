@@ -145,7 +145,7 @@ const ServiceList = () => {
                 </div>
             </div>
 
-            <style jsx>{`
+            <style>{`
                 .services-showcase {
                     padding: 2rem 0;
                     overflow: hidden;

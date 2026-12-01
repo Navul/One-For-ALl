@@ -141,7 +141,7 @@ const AuthForm = ({
                 </form>
             </div>
 
-            <style jsx>{`
+            <style>{`
                 .auth-form-container {
                     display: flex;
                     justify-content: center;
